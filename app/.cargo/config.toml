@@ -1,0 +1,4 @@
+# Cargo Ledger uses the image's nightly compiler to build these for the device.
+[unstable]
+build-std = ["core", "alloc"]
+build-std-features = ["compiler-builtins-mem"]

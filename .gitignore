@@ -1,0 +1,31 @@
+# Workspace
+.vscode/
+AGENTS.md
+*.log
+
+# Ledger
+/app/target/
+/app/build/
+__pycache__/
+*.elf
+*.hex
+*.apdu
+
+# Website
+/web/node_modules/
+/web/dist/
+/web/test-results/
+/web/playwright-report/
+
+# Private calibration material
+/calibration/
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.dng
+*.txt
+*.webp
+*.tif
+*.tiff
+*.raw

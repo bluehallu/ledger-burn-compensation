@@ -1,0 +1,24 @@
+[package]
+name = "panel-test"
+version = "0.5.0"
+edition = "2021"
+
+[dependencies]
+ledger_device_sdk = { version = "=1.48.3", features = ["io_new", "sys"] }
+font8x8 = { version = "=0.3.1", default-features = false }
+
+[profile.release]
+opt-level = "z"
+lto = true
+
+[package.metadata.ledger]
+name = "PanelTest"
+flags = "0"
+# The SDK requires install metadata even for a display-only app.
+# Keep the restricted path. PanelTest never requests a key.
+curve = ["secp256k1"]
+path = ["10016'/9999'"]
+nanosplus = { icon = "icons/panel.gif" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(ledger_device, values("nanosplus"))'] }

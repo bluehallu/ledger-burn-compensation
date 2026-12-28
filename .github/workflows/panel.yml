@@ -1,0 +1,61 @@
+name: Panel Lab
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build PanelTest and test in Speculos
+        run: docker compose run --rm -T app test
+      - name: Test and bundle static site
+        working-directory: web
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Exercise Chromium against the compiled app
+        run: |
+          docker compose run -d --name panel-e2e --service-ports app headless
+          trap 'docker logs panel-e2e && docker rm -f panel-e2e' EXIT
+          curl --retry 15 --retry-all-errors --retry-delay 1 -fsS -H 'Origin: http://127.0.0.1:5173' http://127.0.0.1:5178/screenshot -o /dev/null
+          npm --prefix web run test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: speculos-panel
+          path: app/build/nanos2/bin/app.elf
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: web/dist
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    concurrency: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

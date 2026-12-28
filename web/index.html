@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://127.0.0.1:5178; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Panel Lab · Nano S Plus</title>
+<link rel="icon" href="./icon.svg">
+</head>
+<body>
+<header><div class="wrap row">
+  <div class="brand"><img src="./icon.svg" alt="">Panel Lab</div>
+  <span class="subbrand">Nano S Plus</span>
+  <button id="guide" class="quiet push"><i data-lucide="book-open"></i>Quick guide</button>
+  <a class="quiet github" aria-label="View source on GitHub" href="https://github.com/bluehallu/ledger-burn-compensation" rel="noopener" target="_blank"><i data-lucide="code-xml"></i> GitHub <i data-lucide="arrow-up-right"></i></a>
+</div></header>
+<main class="wrap">
+<div class="title">
+  <h1>Compensation mask</h1>
+  <p>Measure the white field, select brighter pixels and send one mask to PanelTest.</p>
+</div>
+<div class="grid">
+<section class="card calibration" id="calibration">
+ <div class="row"><h2>Photo calibration</h2><span class="local push"><i data-lucide="lock-keyhole"></i>Processed locally</span></div>
+ <p>Use a sharp, straight-on photo with visible pixel gaps.</p>
+ <input type="file" id="file" accept=".jpg,.jpeg,.png,.webp" hidden>
+ <button id="drop"><span class="uploadIcon"><i data-lucide="image-plus"></i></span><span><strong>Drop a photo here or <em>browse files</em></strong><small>JPG, PNG or WebP · White screen only, never PIN entry</small></span></button>
+ <div id="saved" class="row" hidden>
+   <canvas id="savedPreview" width="128" height="64" aria-label="Saved mask preview"></canvas>
+   <div><strong>Saved mask</strong><small id="savedCount"></small></div>
+   <button id="openMask" class="push">Open mask</button>
+   <button id="forgetMask" class="quiet">Forget</button>
+ </div>
+ <p role="status" id="storageNotice"></p>
+ <p id="notice" role="alert" hidden></p>
+</section>
+<section class="card transfer" aria-labelledby="uploadTitle">
+  <div class="row"><h2 id="uploadTitle">Mask upload</h2><span class="badge push" id="state" role="status">No mask</span></div>
+  <div id="placeholder">
+    <i data-lucide="grid-2x2"></i>
+    <span>Select a mask to preview it here</span>
+  </div>
+  <div id="preview" hidden>
+    <canvas id="selectedMask" width="128" height="64" aria-label="Selected mask preview"></canvas>
+    <small id="selectedCount"></small>
+  </div>
+  <div class="switch" role="group" aria-label="Upload destination">
+    <button id="spec" aria-pressed="true"><i data-lucide="monitor"></i>Speculos</button>
+    <button id="usb" aria-pressed="false"><i data-lucide="usb"></i>USB device</button>
+  </div>
+  <button id="run" class="primary" disabled><i data-lucide="upload"></i>Update mask</button>
+  <p id="hint" role="status"></p>
+</section>
+</div>
+<section class="card navigation">
+  <h2>On the device</h2>
+  <p>From Help, press Left for UP / DOWN and Left again for the white field. Each screen stays visible until you switch or exit.</p>
+  <div class="keys">
+    <span><kbd>←</kbd> Previous</span><span><kbd>→</kbd> Next</span><span><kbd>←</kbd><kbd>→</kbd> Together to exit</span>
+  </div>
+  <p>In Speculos, press ↓ for both buttons. During an upload, both buttons save the mask and either button cancels.</p>
+</section>
+<section class="card analysis" id="editor" hidden>
+  <div class="row edithead"><strong id="markHint">Mark the top-left corner</strong><button class="quiet push" id="reset">Reset corners</button><button class="icon" id="remove" title="Remove photo" aria-label="Remove photo"><i data-lucide="x"></i></button></div>
+  <p>Mark the outer edges of the active pixels clockwise. Drag a point to refine it.</p>
+  <div class="photo"><canvas id="photo" aria-label="Select panel corners"></canvas><canvas id="zoom" width="150" height="150" hidden></canvas></div>
+  <div class="row editorActions"><span id="position"></span><button id="measure" class="primary push" disabled><i data-lucide="scan-line"></i>Measure pixels</button></div>
+  <p role="alert" id="quality"></p>
+ <div id="results" hidden>
+  <div class="fields"><div><h3>Brightness heatmap</h3><canvas id="heat" width="128" height="64"></canvas><div class="row scale">Dim<span></span>Bright</div></div>
+  <div><h3>Mask preview</h3><canvas id="mask" width="128" height="64"></canvas><div class="row"><span id="count"></span><span class="push" id="pixel"></span></div></div></div>
+  <div class="row"><label for="threshold">Brightness threshold</label><output class="push" id="level">80%</output></div>
+  <input id="threshold" type="range" min="50" max="100" value="80">
+  <p>White pixels would light. Additional wear is permanent and can create a second ghost image. Verify alignment and brightness in repeat photographs before considering any exposure.</p>
+  <div class="row exports"><button id="export"><i data-lucide="download"></i>Export mask</button><button id="saveMask">Save in browser</button><button id="use" class="primary"><i data-lucide="scan"></i>Select mask</button></div>
+  <small id="saveHint" role="status"></small>
+ </div>
+</section>
+<footer class="row"><span>Panel Lab · <span id="supported-app"></span></span><span class="push">Independent experiment · Disposable test hardware only</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="heading"><button aria-label="Close" id="close" class="icon"><i data-lucide="x"></i></button><h2 id="heading"></h2><div id="body"></div><button class="primary" id="accept">Got it</button></dialog>
+<script type="module" src="./src/main.ts"></script>
+</body></html>
